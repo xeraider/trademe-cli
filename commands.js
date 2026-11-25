@@ -1,8 +1,31 @@
 #!/usr/bin/env node
 
 import { program } from 'commander';
+import inquirer from 'inquirer';
+import { addListing, findListing, updateListing, listListings, removeListing } from './index.js';
 
-import {} from './index.js';
+const questions = [
+    {
+        type: 'input',
+        name: 'title',
+        message: 'Enter the title of the listing:',
+    },
+    {
+        type: 'input',
+        name: 'description',
+        message: 'Enter the description of the listing:',
+    },
+    {
+        type: 'input',
+        name: 'start_price',
+        message: 'Enter the starting price of the listing:',
+    },
+    {
+        type: 'input',
+        name: 'reserve_price',
+        message: 'Enter the reserve price of the listing:',
+    },
+];
 
 program
     .version('1.0.0')
@@ -13,38 +36,45 @@ program
     });
 
 program
-    .command('add <title> <description> <start_price> <reserve_price>')
+    .command('add')
+    .alias('a')
     .description('Add a new listing')
-    .action((title) => {
-        console.log(`Adding listing: ${title}`);
+    .action(async () => {
+        const answers = await inquirer.prompt(questions);
+        await addListing(answers);
     });
 
 program
     .command('find <title>')
+    .alias('f')
     .description('Find a listing')
-    .action((title) => {
-        console.log(`Finding listing: ${title}`);
+    .action(async (title) => {
+        await findListing(title);
     });
 
 program
     .command('update <title>')
+    .alias('u')
     .description('Update an existing listing')
-    .action((title) => {
-        console.log(`Updating listing: ${title}`);
+    .action(async (title) => {
+        const answers = await inquirer.prompt(questions);
+        await updateListing(title, answers);
     });
 
 program
-    .command('list <title>')
+    .command('list')
+    .alias('l')
     .description('List all listings')
-    .action((title) => {
-        console.log(`Listing listings: ${title}`);
+    .action(async () => {
+        await listListings();
     });
 
 program
     .command('remove <title>')
+    .alias('r')
     .description('Remove a listing')
-    .action((title) => {
-        console.log(`Removing listing: ${title}`);
+    .action(async (title) => {
+        await removeListing(title);
     });
 
 program.parse(process.argv);
